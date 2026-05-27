@@ -1,0 +1,19 @@
+import { Request, Response, NextFunction } from 'express';
+
+export const notFound = (req: Request, res: Response, next: NextFunction): void => {
+  res.status(404);
+  next(new Error(`Not found: ${req.originalUrl}`));
+};
+
+export const errorHandler = (
+  err: Error,
+  _req: Request,
+  res: Response,
+  _next: NextFunction,
+): void => {
+  const status = res.statusCode === 200 ? 500 : res.statusCode;
+  res.status(status).json({
+    message: err.message,
+    stack: process.env.NODE_ENV === 'production' ? null : err.stack,
+  });
+};
